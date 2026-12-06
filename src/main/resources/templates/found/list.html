@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>招领广场 - 校园失物招领系统</title>
+  <link rel="stylesheet" th:href="@{/bootstrap5/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/common :: navbar}"></div>
+<div th:replace="~{fragments/common :: messages}"></div>
+
+<header class="container lf-hero p-4 p-lg-5 mt-3">
+  <h1 class="h2">招领广场</h1>
+  <p class="mb-3">捡到东西？在这里发布招领信息，帮助同学找回失物。</p>
+  <a class="btn btn-light btn-sm" th:href="@{/found/new}">+ 发布招领</a>
+</header>
+
+<main class="container mt-4">
+  <!-- 查询表单 -->
+  <form class="lf-card p-3 mb-4" method="get" th:action="@{/found}">
+    <input type="hidden" name="pageNum" value="1">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">关键字</label>
+        <input class="form-control" name="keyword" th:value="${query.keyword}" placeholder="名称或描述">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">分类</label>
+        <select class="form-select" name="category">
+          <option value="">全部</option>
+          <option th:each="c : ${categories}" th:value="${c}" th:text="${c}" th:selected="${c == query.category}"></option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">状态</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          <option value="0" th:selected="${query.status != null and query.status == 0}">待认领</option>
+          <option value="1" th:selected="${query.status != null and query.status == 1}">已归还</option>
+          <option value="2" th:selected="${query.status != null and query.status == 2}">已关闭</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">开始日期</label>
+        <input type="date" class="form-control" name="startDate" th:value="${query.startDate}">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">结束日期</label>
+        <input type="date" class="form-control" name="endDate" th:value="${query.endDate}">
+      </div>
+      <div class="col-md-1 d-grid">
+        <button class="btn btn-primary">查询</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- 顶部信息与操作栏 -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="lf-meta fw-bold" th:text="'共 ' + ${page.total} + ' 条记录'"></span>
+    <!-- 导出按钮 -->
+    <a th:href="@{/found/export(keyword=${query.keyword}, category=${query.category})}" class="btn btn-sm btn-success">
+      <i class="bi bi-file-earmark-excel"></i> 导出 Excel
+    </a>
+  </div>
+
+  <!-- 卡片列表区域 -->
+  <div class="row row-cols-1 row-cols-md-2 g-3" th:if="${page.list.size() > 0}">
+    <div class="col" th:each="item : ${page.list}">
+      <div class="lf-card p-3 h-100 d-flex flex-column">
+
+        <!-- 头部：标题和状态 -->
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="lf-title mb-0">
+            <a th:href="@{/found/{id}(id=${item.id})}" th:text="${item.title}" class="text-decoration-none"></a>
+          </h5>
+          <span class="badge text-nowrap ms-2" th:classappend="'lf-badge-' + ${item.status}"
+                th:text="${item.status == 0 ? '待认领' : (item.status == 1 ? '已归还' : '已关闭')}"></span>
+        </div>
+
+        <!-- 中间部分：左图右文布局 -->
+        <div class="d-flex flex-grow-1 mb-3">
+          <div th:if="${item.imageUrl != null and item.imageUrl != ''}" class="me-3 flex-shrink-0">
+            <img th:src="@{${item.imageUrl}}" class="rounded border"
+                 style="width: 90px; height: 90px; object-fit: cover;" alt="物品图片">
+          </div>
+
+          <div class="flex-grow-1 d-flex flex-column justify-content-center">
+            <p class="lf-meta mb-1" th:text="'分类：' + ${item.category} + ' · 地点：' + ${item.foundPlace}"></p>
+            <p class="lf-meta mb-1" th:text="'时间：' + ${item.foundTimeText} + ' · 发布人：' + ${item.publisherName}"></p>
+            <p class="mb-0 text-secondary" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 0.9rem;" th:text="${item.description}"></p>
+          </div>
+        </div>
+
+        <!-- 底部：联系方式和按钮 -->
+        <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+          <span class="lf-meta text-truncate me-2" th:text="'联系方式：' + ${item.contact}"></span>
+          <a class="btn btn-sm btn-outline-primary flex-shrink-0" th:href="@{/found/{id}(id=${item.id})}">查看详情</a>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="lf-empty lf-card" th:unless="${page.list.size() > 0}">暂无符合条件的招领信息</div>
+
+  <!-- 分页组件 -->
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagePrefix})}"></div>
+</main>
+
+<div th:replace="~{fragments/common :: footer}"></div>
+<script th:src="@{/bootstrap5/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

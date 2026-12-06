@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>个人中心 - 校园失物招领系统</title>
+  <link rel="stylesheet" th:href="@{/bootstrap5/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/common :: navbar}"></div>
+<div th:replace="~{fragments/common :: messages}"></div>
+<main class="container" style="max-width: 640px;">
+  <div class="lf-card p-4 mt-4">
+    <h2 class="lf-title">个人中心</h2>
+    <hr>
+    <p><strong>账号：</strong><span th:text="${user.username}"></span></p>
+    <p><strong>昵称：</strong><span th:text="${user.nickname}"></span></p>
+    <p><strong>角色：</strong><span th:text="${user.role}"></span></p>
+    <div class="d-flex gap-2 mt-4">
+      <a class="btn btn-outline-primary" th:href="@{/lost}">查看失物</a>
+      <a class="btn btn-outline-primary" th:href="@{/found}">查看招领</a>
+      <a class="btn btn-primary" th:href="@{/claims}">我的认领</a>
+    </div>
+  </div>
+</main>
+<div th:replace="~{fragments/common :: footer}"></div>
+<script th:src="@{/bootstrap5/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

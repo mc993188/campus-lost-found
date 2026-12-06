@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>认领详情 - 校园失物招领系统</title>
+  <link rel="stylesheet" th:href="@{/bootstrap5/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/common :: navbar}"></div>
+<div th:replace="~{fragments/common :: messages}"></div>
+<main class="container" style="max-width: 720px;">
+  <div class="lf-card p-4 mt-4">
+    <h2 class="lf-title">认领详情</h2>
+    <hr>
+    <p><strong>物品：</strong>
+      <span class="badge bg-secondary" th:text="${record.itemType == 1 ? '失物' : '招领'}"></span>
+      <span th:text="${record.itemTitle}"></span>
+    </p>
+    <p><strong>认领人：</strong><span th:text="${record.claimantName}"></span></p>
+    <p><strong>认领说明：</strong><span th:text="${record.claimDesc}"></span></p>
+    <p><strong>联系方式：</strong><span th:text="${record.contact}"></span></p>
+    <p><strong>状态：</strong>
+      <span th:text="${record.status == 0 ? '待审核' : (record.status == 1 ? '已通过' : '已拒绝')}"></span>
+    </p>
+    <p><strong>申请时间：</strong><span th:text="${record.createTimeText}"></span></p>
+
+    <div class="d-flex gap-2 mt-4"
+         th:if="${record.status == 0 and (#session.getAttribute('loginUser').admin or #session.getAttribute('loginUser').id == record.publisherId)}">
+      <form method="post" th:action="@{/claims/{id}/approve(id=${record.id})}">
+        <input type="hidden" name="_csrf" th:value="${#session.getAttribute('csrfToken')}">
+        <button class="btn btn-success">通过</button>
+      </form>
+      <form method="post" th:action="@{/claims/{id}/reject(id=${record.id})}">
+        <input type="hidden" name="_csrf" th:value="${#session.getAttribute('csrfToken')}">
+        <button class="btn btn-outline-warning">拒绝</button>
+      </form>
+    </div>
+    <a class="btn btn-secondary mt-3" th:href="@{/claims}">返回列表</a>
+  </div>
+</main>
+<div th:replace="~{fragments/common :: footer}"></div>
+<script th:src="@{/bootstrap5/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

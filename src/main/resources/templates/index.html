@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园失物招领平台</title>
+  <link rel="stylesheet" th:href="@{/bootstrap5/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/common :: navbar}"></div>
+<div th:replace="~{fragments/common :: messages}"></div>
+
+<main class="container">
+
+  <!-- 白底大圆角横幅，放校徽 -->
+  <div class="lf-home-banner mt-4">
+    <img th:src="@{/img/xiaohui.png}" alt="贵阳人文科技学院" class="img-fluid">
+  </div>
+
+  <!-- 搜索栏 -->
+  <form class="lf-home-search mt-4" method="get" th:action="@{/lost}">
+    <input class="form-control" type="text" name="keyword" placeholder="搜索丢失的物品，比如：校园卡、保温杯……" aria-label="搜索物品">
+    <button class="btn btn-primary" type="submit">搜索</button>
+  </form>
+
+  <!-- 两个并排的物品展示卡片 -->
+  <div class="row g-4 mt-1">
+    <div class="col-md-6">
+      <section class="lf-home-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 lf-title mb-0">失物寻找</h2>
+          <a class="lf-more" th:href="@{/lost}">查看全部 →</a>
+        </div>
+        <a class="lf-item-line" th:each="item : ${lostItems}" th:href="@{/lost/{id}(id=${item.id})}">
+          <span class="fw-semibold" th:text="${item.title}">物品名称</span>
+          <span class="lf-meta" th:text="${item.lostPlace} + ' · ' + ${item.status == 0 ? '待认领' : (item.status == 1 ? '已认领' : '已关闭')}">地点 · 状态</span>
+        </a>
+        <p class="lf-empty mb-0" th:if="${lostItems == null or lostItems.isEmpty()}">暂无失物信息</p>
+      </section>
+    </div>
+    <div class="col-md-6">
+      <section class="lf-home-card h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="h5 lf-title mb-0">招领广场</h2>
+          <a class="lf-more" th:href="@{/found}">查看全部 →</a>
+        </div>
+        <a class="lf-item-line" th:each="item : ${foundItems}" th:href="@{/found/{id}(id=${item.id})}">
+          <span class="fw-semibold" th:text="${item.title}">物品名称</span>
+          <span class="lf-meta" th:text="${item.foundPlace} + ' · ' + ${item.status == 0 ? '待认领' : (item.status == 1 ? '已归还' : '已关闭')}">地点 · 状态</span>
+        </a>
+        <p class="lf-empty mb-0" th:if="${foundItems == null or foundItems.isEmpty()}">暂无招领信息</p>
+      </section>
+    </div>
+  </div>
+
+</main>
+
+<div th:replace="~{fragments/common :: footer}"></div>
+</body>
+</html>

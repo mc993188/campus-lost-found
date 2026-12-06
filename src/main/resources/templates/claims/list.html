@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>认领记录 - 校园失物招领系统</title>
+  <link rel="stylesheet" th:href="@{/bootstrap5/css/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div th:replace="~{fragments/common :: navbar}"></div>
+<div th:replace="~{fragments/common :: messages}"></div>
+<main class="container mt-4">
+  <header class="lf-card p-4 mb-4">
+    <h1 class="h3 lf-title">认领记录</h1>
+    <p class="lf-meta mb-0" th:text="${#session.getAttribute('loginUser').admin} ? '管理员视角：可查看全部申请并审核' : '普通用户视角：仅显示本人提交的申请'"></p>
+  </header>
+
+  <form class="lf-card p-3 mb-4" method="get" th:action="@{/claims}">
+    <input type="hidden" name="pageNum" value="1">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">关键字</label>
+        <input class="form-control" name="keyword" th:value="${query.keyword}" placeholder="说明或认领人">
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">物品类型</label>
+        <select class="form-select" name="itemType">
+          <option value="">全部</option>
+          <option value="1" th:selected="${query.itemType != null and query.itemType == 1}">失物</option>
+          <option value="2" th:selected="${query.itemType != null and query.itemType == 2}">招领</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">审核状态</label>
+        <select class="form-select" name="status">
+          <option value="">全部</option>
+          <option value="0" th:selected="${query.status != null and query.status == 0}">待审核</option>
+          <option value="1" th:selected="${query.status != null and query.status == 1}">已通过</option>
+          <option value="2" th:selected="${query.status != null and query.status == 2}">已拒绝</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-primary">查询</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="lf-card p-0 table-responsive" th:if="${page.list.size() > 0}">
+    <table class="table table-hover mb-0 align-middle">
+      <thead class="table-light">
+      <tr>
+        <th>物品</th><th>认领人</th><th>说明</th><th>状态</th><th>申请时间</th><th>操作</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="r : ${page.list}">
+        <td>
+          <span class="badge bg-secondary" th:text="${r.itemType == 1 ? '失物' : '招领'}"></span>
+          <span th:text="${r.itemTitle}"></span>
+        </td>
+        <td th:text="${r.claimantName}"></td>
+        <td style="max-width: 240px;" th:text="${r.claimDesc}"></td>
+        <td>
+          <span class="badge lf-badge-0" th:if="${r.status == 0}">待审核</span>
+          <span class="badge lf-badge-1" th:if="${r.status == 1}">已通过</span>
+          <span class="badge lf-badge-2" th:if="${r.status == 2}">已拒绝</span>
+        </td>
+        <td class="lf-meta" th:text="${r.createTimeText}"></td>
+        <td>
+          <a class="btn btn-sm btn-outline-primary" th:href="@{/claims/{id}(id=${r.id})}">详情</a>
+          <span th:if="${r.status == 0 and (#session.getAttribute('loginUser').admin or #session.getAttribute('loginUser').id == r.publisherId)}">
+            <form class="d-inline" method="post" th:action="@{/claims/{id}/approve(id=${r.id})}">
+              <input type="hidden" name="_csrf" th:value="${#session.getAttribute('csrfToken')}">
+              <button class="btn btn-sm btn-success">通过</button>
+            </form>
+            <form class="d-inline" method="post" th:action="@{/claims/{id}/reject(id=${r.id})}">
+              <input type="hidden" name="_csrf" th:value="${#session.getAttribute('csrfToken')}">
+              <button class="btn btn-sm btn-outline-warning">拒绝</button>
+            </form>
+          </span>
+          <form class="d-inline" method="post" th:action="@{/claims/{id}/delete(id=${r.id})}"
+                onsubmit="return confirm('确认删除该认领申请？');"
+                th:if="${#session.getAttribute('loginUser').admin or #session.getAttribute('loginUser').id == r.claimantId}">
+            <input type="hidden" name="_csrf" th:value="${#session.getAttribute('csrfToken')}">
+            <button class="btn btn-sm btn-outline-danger">删除</button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="lf-empty lf-card" th:unless="${page.list.size() > 0}">暂无认领记录</div>
+  <div th:replace="~{fragments/common :: pager(${page}, ${pagePrefix})}"></div>
+</main>
+<div th:replace="~{fragments/common :: footer}"></div>
+<script th:src="@{/bootstrap5/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

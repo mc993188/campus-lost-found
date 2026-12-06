@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<nav th:fragment="navbar" class="navbar navbar-expand-lg lf-navbar sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold text-primary" href="/">校园失物招领平台</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#lfNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="lfNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" th:classappend="${#httpServletRequest.requestURI.startsWith('/lost')} ? 'lf-nav-active' : ''" th:href="@{/lost}">失物寻找</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" th:classappend="${#httpServletRequest.requestURI.startsWith('/found')} ? 'lf-nav-active' : ''" th:href="@{/found}">招领广场</a>
+        </li>
+        <li class="nav-item" th:if="${#session.getAttribute('loginUser') != null}">
+          <a class="nav-link" th:classappend="${#httpServletRequest.requestURI.startsWith('/claims')} ? 'lf-nav-active' : ''" th:href="@{/claims}">认领记录</a>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto" th:if="${#session.getAttribute('loginUser') != null}">
+        <li class="nav-item"><span class="navbar-text me-3"
+            th:text="${#session.getAttribute('loginUser').nickname} + '（' + ${#session.getAttribute('loginUser').role} + '）'"></span></li>
+        <li class="nav-item"><a class="nav-link" th:classappend="${#httpServletRequest.requestURI.startsWith('/profile')} ? 'lf-nav-active' : ''" th:href="@{/profile}">个人中心</a></li>
+        <li class="nav-item">
+          <form th:action="@{/logout}" method="post" class="d-inline">
+            <input type="hidden" name="_csrf" th:value="${#session.getAttribute('csrfToken')}">
+            <button type="submit" class="btn btn-link nav-link">退出</button>
+          </form>
+        </li>
+      </ul>
+      <ul class="navbar-nav ms-auto" th:unless="${#session.getAttribute('loginUser') != null}">
+        <li class="nav-item"><a class="nav-link" th:href="@{/login}">登录</a></li>
+        <li class="nav-item"><a class="btn btn-primary btn-sm ms-2" th:href="@{/register}">注册</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div th:fragment="messages" class="container mt-3">
+  <div th:if="${error}" class="alert alert-danger lf-alert" th:text="${error}"></div>
+  <div th:if="${notice}" class="alert alert-success lf-alert" th:text="${notice}"></div>
+</div>
+
+<nav th:fragment="pager(page, prefix)" class="lf-pager mt-4" th:if="${page != null and page.pages > 1}">
+  <ul class="pagination justify-content-center">
+    <li class="page-item" th:classappend="${page.pageNum <= 1} ? 'disabled'">
+      <a th:if="${page.pageNum > 1}" class="page-link" th:href="@{|${prefix}1|}">首页</a>
+      <span th:unless="${page.pageNum > 1}" class="page-link">首页</span>
+    </li>
+    <li class="page-item" th:classappend="${page.pageNum <= 1} ? 'disabled'">
+      <a th:if="${page.pageNum > 1}" class="page-link" th:href="@{|${prefix}${page.pageNum - 1}|}">上一页</a>
+      <span th:unless="${page.pageNum > 1}" class="page-link">上一页</span>
+    </li>
+    <li class="page-item active">
+      <span class="page-link" th:text="${page.pageNum} + ' / ' + ${page.pages}"></span>
+    </li>
+    <li class="page-item" th:classappend="${page.pageNum >= page.pages} ? 'disabled'">
+      <a th:if="${page.pageNum < page.pages}" class="page-link" th:href="@{|${prefix}${page.pageNum + 1}|}">下一页</a>
+      <span th:unless="${page.pageNum < page.pages}" class="page-link">下一页</span>
+    </li>
+    <li class="page-item" th:classappend="${page.pageNum >= page.pages} ? 'disabled'">
+      <a th:if="${page.pageNum < page.pages}" class="page-link" th:href="@{|${prefix}${page.pages}|}">末页</a>
+      <span th:unless="${page.pageNum < page.pages}" class="page-link">末页</span>
+    </li>
+  </ul>
+</nav>
+
+<footer th:fragment="footer" class="container text-center lf-meta py-5">
+  <hr>
+  <p>Java 企业级应用开发 · A 档课程设计 · Spring Boot + Thymeleaf + MyBatis + MySQL</p>
+</footer>
+
+</body>
+</html>

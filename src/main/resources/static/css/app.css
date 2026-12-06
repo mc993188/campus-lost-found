@@ -1,0 +1,113 @@
+:root {
+  --lf-primary: #2563eb;
+  --lf-soft: #f8fafc;
+  --lf-border: #e2e8f0;
+}
+
+body {
+  background: var(--lf-soft);
+  min-height: 100vh;
+}
+
+.lf-navbar {
+  background: #fff;
+  border-bottom: 1px solid var(--lf-border);
+}
+
+/* 当前所在页面的导航项加方框定位 */
+.lf-navbar .nav-link.lf-nav-active {
+  color: var(--lf-primary);
+  font-weight: 600;
+  border: 1.5px solid var(--lf-primary);
+  border-radius: 0.5rem;
+  background: #eff6ff;
+  padding: 0.3rem 0.75rem;
+  margin: 0.15rem 0;
+}
+
+.lf-hero {
+  background: linear-gradient(135deg, #1d4ed8, #38bdf8);
+  color: #fff;
+  border-radius: 1rem;
+}
+
+.lf-card {
+  border: 1px solid var(--lf-border);
+  border-radius: 0.9rem;
+  background: #fff;
+}
+
+.lf-title {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.lf-meta {
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.lf-badge-0 { background: #fff7ed; color: #c2410c; }
+.lf-badge-1 { background: #ecfdf5; color: #047857; }
+.lf-badge-2 { background: #f1f5f9; color: #475569; }
+
+.lf-empty {
+  padding: 3rem 1rem;
+  color: #94a3b8;
+  text-align: center;
+}
+
+.lf-pager .page-link { color: var(--lf-primary); }
+
+.lf-alert {
+  border-radius: 0.6rem;
+}
+
+textarea { resize: vertical; }
+
+/* 首页：白底大圆角横幅，放校徽 */
+.lf-home-banner {
+  background: #fff;
+  border: 1px solid var(--lf-border);
+  border-radius: 2.5rem;
+  padding: 2rem 3rem;
+  text-align: center;
+}
+.lf-home-banner img {
+  max-height: 190px;
+  width: auto;
+  max-width: 100%;
+}
+
+/* 首页：搜索栏 */
+.lf-home-search {
+  display: flex;
+  gap: 0.75rem;
+  background: #fff;
+  border: 1px solid var(--lf-border);
+  border-radius: 0.9rem;
+  padding: 1rem;
+}
+.lf-home-search .form-control { border-radius: 0.6rem; }
+.lf-home-search .btn { border-radius: 0.6rem; padding-inline: 1.75rem; }
+
+/* 首页：物品展示卡片 */
+.lf-home-card {
+  background: #fff;
+  border: 1px solid var(--lf-border);
+  border-radius: 1.8rem;
+  padding: 1.75rem;
+  height: 100%;
+}
+.lf-home-card .lf-more { color: var(--lf-primary); text-decoration: none; font-size: 0.875rem; }
+.lf-home-card .lf-more:hover { text-decoration: underline; }
+.lf-item-line {
+  display: block;
+  padding: 0.85rem 0.5rem;
+  border-bottom: 1px dashed var(--lf-border);
+  text-decoration: none;
+  color: inherit;
+}
+.lf-item-line:last-of-type { border-bottom: none; }
+.lf-item-line:hover { background: var(--lf-soft); border-radius: 0.6rem; }
+.lf-item-line .lf-meta { display: block; margin-top: 0.25rem; }

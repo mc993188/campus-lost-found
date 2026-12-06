@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.example.springboottext.lostfound.mapper.ClaimRecordMapper">
+    <resultMap id="BaseResultMap" type="org.example.springboottext.lostfound.entity.ClaimRecord">
+        <id column="id" property="id"/>
+        <result column="item_type" property="itemType"/>
+        <result column="item_id" property="itemId"/>
+        <result column="item_title" property="itemTitle"/>
+        <result column="publisher_id" property="publisherId"/>
+        <result column="claimant_id" property="claimantId"/>
+        <result column="claimant_name" property="claimantName"/>
+        <result column="claim_desc" property="claimDesc"/>
+        <result column="contact" property="contact"/>
+        <result column="status" property="status"/>
+        <result column="audit_user_id" property="auditUserId"/>
+        <result column="audit_time" property="auditTime"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <sql id="Select_Join">
+        SELECT c.*, u.nickname AS claimant_name,
+               CASE c.item_type
+                   WHEN 1 THEN (SELECT title FROM lost_item WHERE id = c.item_id)
+                   WHEN 2 THEN (SELECT title FROM found_item WHERE id = c.item_id)
+                   ELSE '' END AS item_title,
+               CASE c.item_type
+                   WHEN 1 THEN (SELECT publisher_id FROM lost_item WHERE id = c.item_id)
+                   WHEN 2 THEN (SELECT publisher_id FROM found_item WHERE id = c.item_id)
+                   ELSE NULL END AS publisher_id
+        FROM claim_record c LEFT JOIN sys_user u ON u.id = c.claimant_id
+    </sql>
+
+    <select id="selectByQuery" resultMap="BaseResultMap">
+        <include refid="Select_Join"/>
+        <!-- 原来写 WHERE 1=1 再拼 AND，现改为 <where> 自动处理前缀 -->
+        <where>
+            <if test="status != null">
+                AND c.status = #{status}
+            </if>
+            <if test="itemType != null">
+                AND c.item_type = #{itemType}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (c.claim_desc LIKE CONCAT('%', #{keyword}, '%') OR u.nickname LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="onlyMine != null and onlyMine == true and currentUserId != null">
+                AND c.claimant_id = #{currentUserId}
+            </if>
+        </where>
+        ORDER BY c.create_time DESC, c.id DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        <include refid="Select_Join"/>
+        WHERE c.id = #{id}
+    </select>
+
+    <select id="countPending" resultType="int">
+        SELECT COUNT(*) FROM claim_record
+        WHERE item_type = #{itemType} AND item_id = #{itemId}
+          AND claimant_id = #{claimantId} AND status = 0
+    </select>
+
+    <select id="countApproved" resultType="int">
+        SELECT COUNT(*) FROM claim_record
+        WHERE item_type = #{itemType} AND item_id = #{itemId} AND status = 1
+    </select>
+
+    <insert id="insert" parameterType="org.example.springboottext.lostfound.entity.ClaimRecord"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO claim_record (item_type, item_id, claimant_id, claim_desc, contact, status)
+        VALUES (#{itemType}, #{itemId}, #{claimantId}, #{claimDesc}, #{contact}, 0)
+    </insert>
+
+    <update id="updateAudit" parameterType="org.example.springboottext.lostfound.entity.ClaimRecord">
+        UPDATE claim_record
+        SET status = #{status}, audit_user_id = #{auditUserId}, audit_time = #{auditTime}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE claim_record SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <update id="updateStatusByItemExcept">
+        UPDATE claim_record
+        SET status = 2
+        WHERE item_type = #{itemType} AND item_id = #{itemId}
+          AND id != #{excludeId} AND status = 0
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM claim_record WHERE id = #{id}
+    </delete>
+</mapper>
