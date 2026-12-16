@@ -70,8 +70,93 @@
 
 <footer th:fragment="footer" class="container text-center lf-meta py-5">
   <hr>
-  <p>Java 企业级应用开发 · A 档课程设计 · Spring Boot + Thymeleaf + MyBatis + MySQL</p>
 </footer>
+
+<!-- 通用操作结果弹窗：用于导出等操作的提示 -->
+<div th:fragment="exportDialog" class="modal fade" id="lfExportDialog" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="lfExportDialogTitle">提示</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+      </div>
+      <div class="modal-body">
+        <div class="d-flex align-items-center gap-2">
+          <div id="lfExportSpinner" class="spinner-border spinner-border-sm text-danger d-none" role="status"></div>
+          <span id="lfExportDialogText"></span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">关闭</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 通用导出脚本：失物页和招领页共用，导出地址从按钮的 data-export-url 上取 -->
+<th:block th:fragment="exportScript">
+<script>
+(function () {
+  var btn = document.getElementById('lfExportBtn');
+  var modalEl = document.getElementById('lfExportDialog');
+  if (!btn || !modalEl || typeof bootstrap === 'undefined') return;
+
+  var modal = new bootstrap.Modal(modalEl);
+  var titleEl = document.getElementById('lfExportDialogTitle');
+  var textEl = document.getElementById('lfExportDialogText');
+  var spinnerEl = document.getElementById('lfExportSpinner');
+
+  function showDialog(title, message, loading) {
+    titleEl.textContent = title;
+    textEl.textContent = message;
+    spinnerEl.classList.toggle('d-none', !loading);
+    modal.show();
+  }
+
+  btn.addEventListener('click', function () {
+    showDialog('正在下载', '正在准备 Excel 文件，请稍候…', true);
+
+    fetch(btn.dataset.exportUrl, { credentials: 'same-origin' })
+      .then(function (response) {
+        if (response.status === 403) {
+          return response.json().catch(function () { return {}; }).then(function (data) {
+            showDialog('权限不足', data.message || '只有管理员可以导出数据。', false);
+            return null;
+          });
+        }
+        if (!response.ok) {
+          showDialog('导出失败', '导出失败，请稍后重试。', false);
+          return null;
+        }
+        var contentType = response.headers.get('Content-Type') || '';
+        if (contentType.indexOf('spreadsheet') === -1 && contentType.indexOf('octet-stream') === -1) {
+          showDialog('导出失败', '登录状态可能已失效，请重新登录后再试。', false);
+          return null;
+        }
+        return response.blob().then(function (blob) {
+          var url = URL.createObjectURL(blob);
+          var link = document.createElement('a');
+          var disposition = response.headers.get('Content-Disposition') || '';
+          var match = disposition.match(/filename\*=utf-8''([^;]+)/i);
+          var fileName = '导出数据.xlsx';
+          if (match) {
+            try { fileName = decodeURIComponent(match[1]); } catch (e) { fileName = match[1]; }
+          }
+          link.href = url;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+          showDialog('下载完成', 'Excel 文件已开始下载。', false);
+        });
+      })
+      .catch(function () {
+        showDialog('导出失败', '网络异常，请稍后重试。', false);
+      });
+  });
+})();
+</script>
+</th:block>
 
 </body>
 </html>

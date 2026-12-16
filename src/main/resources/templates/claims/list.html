@@ -13,7 +13,7 @@
 <main class="container mt-4">
   <header class="lf-card p-4 mb-4">
     <h1 class="h3 lf-title">认领记录</h1>
-    <p class="lf-meta mb-0" th:text="${#session.getAttribute('loginUser').admin} ? '管理员视角：可查看全部申请并审核' : '普通用户视角：仅显示本人提交的申请'"></p>
+    <p class="lf-meta mb-0" th:text="${#session.getAttribute('loginUser').admin} ? '可查看全部申请并审核' : '仅显示本人提交的申请'"></p>
   </header>
 
   <form class="lf-card p-3 mb-4" method="get" th:action="@{/claims}">

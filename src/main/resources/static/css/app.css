@@ -1,7 +1,10 @@
 :root {
   --lf-primary: #2563eb;
-  --lf-soft: #f8fafc;
+  --lf-school-red: #b31f24;
+  --lf-soft: #f1f5f9;
   --lf-border: #e2e8f0;
+  --lf-card-border: #dbe3ec;
+  --lf-card-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
 }
 
 body {
@@ -13,28 +16,64 @@ body {
   background: #fff;
   border-bottom: 1px solid var(--lf-border);
 }
+.lf-navbar .navbar-brand {
+  color: var(--lf-school-red) !important;
+  display: inline-flex;
+  align-items: center;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
 
-/* 当前所在页面的导航项加方框定位 */
+/* 导航栏统一使用校红主题色，并统一各项高度，避免选中项错位 */
+.lf-navbar .nav-link,
+.lf-navbar .navbar-text,
+.lf-navbar .btn-link.nav-link {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.25rem;
+  color: var(--lf-school-red);
+}
+.lf-navbar .nav-link:hover,
+.lf-navbar .nav-link:focus,
+.lf-navbar .btn-link.nav-link:hover {
+  color: #8f171c;
+}
+
+@media (min-width: 992px) {
+  .lf-navbar .navbar-nav {
+    align-items: center;
+  }
+  .lf-navbar .navbar-nav .nav-link {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+}
+
+/* 选中项用 inset 阴影画边框，不改变尺寸，避免切换页面时布局跳动 */
 .lf-navbar .nav-link.lf-nav-active {
-  color: var(--lf-primary);
+  color: var(--lf-school-red);
   font-weight: 600;
-  border: 1.5px solid var(--lf-primary);
   border-radius: 0.5rem;
-  background: #eff6ff;
-  padding: 0.3rem 0.75rem;
-  margin: 0.15rem 0;
+  background: #fff1f2;
+  box-shadow: inset 0 0 0 1.5px var(--lf-school-red);
 }
 
 .lf-hero {
-  background: linear-gradient(135deg, #1d4ed8, #38bdf8);
+  background: var(--lf-school-red);
   color: #fff;
   border-radius: 1rem;
 }
 
 .lf-card {
-  border: 1px solid var(--lf-border);
+  border: 1px solid var(--lf-card-border);
   border-radius: 0.9rem;
   background: #fff;
+  box-shadow: var(--lf-card-shadow);
 }
 
 .lf-title {
@@ -89,15 +128,21 @@ textarea { resize: vertical; }
   padding: 1rem;
 }
 .lf-home-search .form-control { border-radius: 0.6rem; }
-.lf-home-search .btn { border-radius: 0.6rem; padding-inline: 1.75rem; }
+.lf-home-search .btn {
+  border-radius: 0.6rem;
+  padding-inline: 1.5rem;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
 
 /* 首页：物品展示卡片 */
 .lf-home-card {
   background: #fff;
-  border: 1px solid var(--lf-border);
+  border: 1px solid var(--lf-card-border);
   border-radius: 1.8rem;
   padding: 1.75rem;
   height: 100%;
+  box-shadow: var(--lf-card-shadow);
 }
 .lf-home-card .lf-more { color: var(--lf-primary); text-decoration: none; font-size: 0.875rem; }
 .lf-home-card .lf-more:hover { text-decoration: underline; }
