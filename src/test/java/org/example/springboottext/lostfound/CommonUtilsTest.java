@@ -6,9 +6,12 @@ import org.example.springboottext.lostfound.common.MaskUtil;
 import org.example.springboottext.lostfound.entity.ItemQuery;
 import org.junit.jupiter.api.Test;
 
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,7 +40,7 @@ class CommonUtilsTest {
     }
 
     @Test
-    void normalizeQueryAndBuildPaginationParams() {
+    void normalizeQueryAndBuildPaginationParams() throws UnsupportedEncodingException {
         ItemQuery query = new ItemQuery();
         query.setKeyword("  ");
         query.setCategory("");
@@ -52,9 +55,13 @@ class CommonUtilsTest {
         query.setKeyword("保温杯");
         query.setCategory("生活用品");
         query.setStatus(0);
-        assertTrue(query.toQueryString().contains("keyword=保温杯"));
-        assertTrue(query.toQueryString().contains("category=生活用品"));
+        // toQueryString 会做 URL 编码，中文关键字在链接里必须是百分号编码后的形式，
+        // 否则翻页链接会把条件截断，所以这里断言编码后的值
+        assertTrue(query.toQueryString().contains("keyword=" + URLEncoder.encode("保温杯", "UTF-8")));
+        assertTrue(query.toQueryString().contains("category=" + URLEncoder.encode("生活用品", "UTF-8")));
         assertTrue(query.toQueryString().contains("status=0"));
+        // 编码后不能出现裸中文，否则说明编码被绕过
+        assertFalse(query.toQueryString().contains("保温杯"));
     }
 
     @Test
