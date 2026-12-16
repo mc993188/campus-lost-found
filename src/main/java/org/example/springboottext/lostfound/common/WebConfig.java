@@ -36,9 +36,9 @@ public class WebConfig implements WebMvcConfigurer {
                         "/", "/index", "/login", "/register",
                         "/api/auth/login", "/api/auth/register");
 
-        // 注册管理员拦截器
-        // 注册管理员拦截器
+        // 注册管理员拦截器：导出属于敏感操作，页面路径和接口路径都要拦住
         registry.addInterceptor(new AdminInterceptor())
-                .addPathPatterns("/lost/export", "/api/lost/export"); // 把这两个都拦截上，防止漏网
+                .addPathPatterns("/lost/export", "/api/lost/export",
+                        "/found/export", "/api/found/export");
     }
 }

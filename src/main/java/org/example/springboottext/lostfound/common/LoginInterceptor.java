@@ -22,7 +22,10 @@ public class LoginInterceptor implements HandlerInterceptor {
         String method = request.getMethod();
         boolean readOnly = "GET".equals(method) || "HEAD".equals(method) || "OPTIONS".equals(method);
 
-        if (path.startsWith("/api/admin") || path.contains("/approve") || path.contains("/reject")) {
+        // 只有 /api/admin 开头的管理接口强制要求管理员。
+        // 认领审核（/approve、/reject）不在这里拦：发布人也有权审核自己物品的申请，
+        // 具体能不能审由 ClaimService.audit 按"发布人或管理员"二次校验，避免拦截器一刀切。
+        if (path.startsWith("/api/admin")) {
             SysUser user = SessionUserHolder.current();
             if (user == null || !user.isAdmin()) {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, "需要管理员权限");

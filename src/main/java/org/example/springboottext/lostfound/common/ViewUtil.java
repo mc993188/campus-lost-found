@@ -7,7 +7,7 @@ import org.example.springboottext.lostfound.entity.SysUser;
 
 import java.util.List;
 
-// 显示之前把联系方式打码，不是当事人就看不到了
+//显示之前把联系方式打码，不是当事人就看不到了
 public final class ViewUtil {
     private ViewUtil() {
     }

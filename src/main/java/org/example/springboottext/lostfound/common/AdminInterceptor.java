@@ -15,6 +15,7 @@ public class AdminInterceptor implements HandlerInterceptor {
         SysUser user = (SysUser) session.getAttribute(SessionUserHolder.SESSION_KEY);
 
         if (user == null || !user.isAdmin()) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
             response.setContentType("application/json;charset=UTF-8");
             response.getWriter().write("{\"code\":403,\"message\":\"权限不足：只有管理员可以执行此操作！\"}");
             return false;
