@@ -1,0 +1,9 @@
+# 复制本文件为 config/local.properties，再把口令改成你自己 MySQL 的密码
+# config/local.properties 已被 .gitignore 排除，不会提交到仓库
+#
+# 也可以不建这个文件，直接设环境变量：
+#   Windows CMD:      set DB_PASSWORD=你的密码
+#   PowerShell:       $env:DB_PASSWORD="你的密码"
+#   IDEA:             Run/Debug Configurations -> Environment variables 填 DB_PASSWORD=你的密码
+
+local.db.password=在这里填你的MySQL密码
