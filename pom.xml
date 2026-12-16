@@ -12,11 +12,9 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <spring-boot.version>2.7.6</spring-boot.version>
+        <lombok.version>1.18.48</lombok.version>
     </properties>
     <dependencies>
-        <!-- 说明：本系统数据访问层统一使用 MyBatis，不引入 JPA。
-             JPA / Specification 仅在答辩中作为技术对比讲解，不加入实际依赖，
-             避免引入 Hibernate 等一大堆用不到的传递依赖导致构建失败。 -->
         <dependency>
             <groupId>com.alibaba</groupId>
             <artifactId>easyexcel</artifactId>
@@ -49,8 +47,8 @@
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
-            <!-- 与本地仓库已有版本一致，避免下载失败；1.18.24 完全支持 JDK 1.8 -->
-            <version>1.18.24</version>
+            <!-- 使用支持 JDK 26 的版本；仍可生成兼容 Java 8 的字节码 -->
+            <version>${lombok.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
@@ -109,17 +107,19 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>3.8.1</version>
+                <version>3.16.0</version>
                 <configuration>
-                    <source>1.8</source>
-                    <target>1.8</target>
+                    <release>8</release>
                     <encoding>UTF-8</encoding>
+                    <compilerArgs>
+                        <arg>-Xlint:-options</arg>
+                    </compilerArgs>
                     <!-- JDK 23+ 默认关闭隐式注解处理，需显式声明 Lombok 处理器 -->
                     <annotationProcessorPaths>
                         <path>
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok</artifactId>
-                            <version>1.18.24</version>
+                            <version>${lombok.version}</version>
                         </path>
                     </annotationProcessorPaths>
                 </configuration>

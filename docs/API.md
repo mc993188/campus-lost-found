@@ -1,4 +1,4 @@
-# RESTful 接口清单（A 档要求 ≥8，实际 20 个）
+# RESTful 接口清单（A 档要求 ≥8，实际 22 个）
 
 统一返回体：`{"code":0,"message":"success","data":...}`；失败时 `code` 非 0。
 写操作需带会话 Cookie 与 CSRF Token（表单隐藏域 `_csrf` 或请求头 `X-CSRF-TOKEN`）。
@@ -42,6 +42,16 @@
 | POST | `/api/claims/{id}/approve` | 通过申请并更新物品状态 | 发布人/管理员 |
 | POST | `/api/claims/{id}/reject` | 拒绝申请 | 发布人/管理员 |
 | DELETE | `/api/claims/{id}` | 删除申请 | 申请人/管理员 |
+
+## 导出（2）
+
+| 方法 | 路径 | 说明 | 权限 |
+|---|---|---|---|
+| GET | `/api/lost/export` | 按当前筛选条件导出失物列表（xlsx），不分页，导出全部命中记录 | 管理员 |
+| GET | `/api/found/export` | 按当前筛选条件导出招领列表（xlsx），不分页，导出全部命中记录 | 管理员 |
+
+导出接口支持与列表接口完全相同的筛选参数：`keyword,category,status,startDate,endDate`，
+保证"列表上看到什么就导出什么"。页面上的导出按钮走 `/lost/export`、`/found/export`，逻辑相同。
 
 ## 页面路由
 

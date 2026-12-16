@@ -37,3 +37,6 @@ application-local.yml
 application-local.yaml
 .env
 *.log
+# 数据库口令从环境变量或本文件读取，本文件只在本机存在
+/config/local.properties
+uploads/
