@@ -67,7 +67,7 @@ java -jar target/springclass-0.0.1-SNAPSHOT.jar
 
 | 要求 | 实现 |
 |---|---|
-| 单业务主题 + Thymeleaf/Bootstrap/MyBatis/MySQL | 校园失物招领，10 个 Thymeleaf 页面，Bootstrap 5 本地资源 |
+| 单业务主题 + Thymeleaf/Bootstrap/MyBatis/MySQL | 校园失物招领，13 个 Thymeleaf 页面，Bootstrap 5 本地资源 |
 | ≥3 张业务表完整 CRUD | 4 张表：`sys_user`、`lost_item`、`found_item`、`claim_record` |
 | ≥8 个 RESTful 接口 | 实际 22 个（含 2 个导出接口），见 `docs/API.md` |
 | ≥3 条件组合查询 | 关键字 + 分类 + 状态 + 起止日期，动态 SQL 全部参数化 |
