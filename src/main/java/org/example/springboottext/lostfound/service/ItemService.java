@@ -6,6 +6,7 @@ import org.example.springboottext.lostfound.common.DateTimeUtil;
 import org.example.springboottext.lostfound.common.PageResult;
 import org.example.springboottext.lostfound.common.SessionUserHolder;
 import org.example.springboottext.lostfound.entity.FoundItem;
+import org.example.springboottext.lostfound.entity.ItemFilter;
 import org.example.springboottext.lostfound.entity.ItemQuery;
 import org.example.springboottext.lostfound.entity.LostItem;
 import org.example.springboottext.lostfound.entity.SysUser;
@@ -37,9 +38,17 @@ public class ItemService {
         try {
             return PageResult.of(lostMapper.selectByQuery(query), query.getPageNum(), query.getPageSize());
         } finally {
-            // 异常时也要清理 ThreadLocal，避免分页参数污染同一线程上的下一条 SQL
+            // 异常时也要清理 ThreadLocal，避免分页参数污染同一线程上的下一条SQL
             PageHelper.clearPage();
         }
+    }
+
+    // 导出用：筛选条件与列表完全一致，但不分页，一次取回全部命中记录。
+    // 注意不能把 ItemQuery 直接传给 Mapper——support-methods-arguments=true 时
+    // PageHelper 会从参数对象里自动读 pageNum/pageSize 加 LIMIT，导出就只剩一页。
+    public List<LostItem> listLostForExport(ItemQuery query) {
+        query.normalize();
+        return lostMapper.selectAllForExport(ItemFilter.from(query));
     }
 
     public LostItem getLost(Long id) {
@@ -71,7 +80,7 @@ public class ItemService {
         old.setDescription(form.getDescription());
         old.setContact(form.getContact());
 
-        // 👇 补上这一行：将新的图片路径同步给旧对象
+        //补上这一行：将新的图片路径同步给旧对象
         if (form.getImageUrl() != null) {
             old.setImageUrl(form.getImageUrl());
         }
@@ -110,6 +119,12 @@ public class ItemService {
         }
     }
 
+    // 导出用：筛选条件与列表完全一致，但不分页，一次取回全部命中记录
+    public List<FoundItem> listFoundForExport(ItemQuery query) {
+        query.normalize();
+        return foundMapper.selectAllForExport(ItemFilter.from(query));
+    }
+
     public FoundItem getFound(Long id) {
         FoundItem item = foundMapper.selectById(id);
         if (item == null) {
@@ -139,7 +154,7 @@ public class ItemService {
         old.setDescription(form.getDescription());
         old.setContact(form.getContact());
 
-        // 👇 补上这一行：将新的图片路径同步给旧对象
+        //将新的图片路径同步给旧对象
         if (form.getImageUrl() != null) {
             old.setImageUrl(form.getImageUrl());
         }
@@ -192,7 +207,7 @@ public class ItemService {
         }
     }
 
-    // 认领业务里要用到，判断物品状态和是谁发的
+    //认领业务里要用到，判断物品状态和是谁发的
     public LostItem getLostInternal(Long id) {
         return lostMapper.selectById(id);
     }

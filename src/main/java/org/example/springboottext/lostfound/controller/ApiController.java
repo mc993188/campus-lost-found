@@ -1,5 +1,6 @@
 package org.example.springboottext.lostfound.controller;
 
+import org.example.springboottext.lostfound.common.ExcelExportUtil;
 import org.example.springboottext.lostfound.common.PageResult;
 import org.example.springboottext.lostfound.common.Result;
 import org.example.springboottext.lostfound.common.SessionUserHolder;
@@ -28,14 +29,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
-import com.alibaba.excel.EasyExcel;
-import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.net.URLEncoder;
 
 // 所有 /api 开头的接口都写在这
 @RestController
@@ -211,26 +209,19 @@ public class ApiController {
         claimService.delete(id);
         return Result.ok();
     }
-    // ================== 新增：导出Excel接口 ==================
+    // ================== 导出 Excel ==================
 
+    // 导出失物：筛选条件与列表页保持一致，看到什么就导出什么
     @GetMapping("/lost/export")
-    public void exportLost(HttpServletResponse response) throws IOException {
-        // 1. 设置响应头，让浏览器识别为下载文件
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setCharacterEncoding("utf-8");
-        String fileName = URLEncoder.encode("失物信息列表", "UTF-8").replaceAll("\\+", "%20");
-        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
-
-        // 2. 获取数据：这里借用你们现有的 listLost 方法，把分页大小设得很大来获取所有数据
-        ItemQuery query = new ItemQuery();
-        query.setPageSize(10000); // 假设导出全部，设置一个很大的数
-        PageResult<LostItem> page = itemService.listLost(query);
-        List<LostItem> list = page.getList(); // 从分页结果里拿出集合
-
-        // 3. 写出 Excel
-        EasyExcel.write(response.getOutputStream(), LostItem.class)
-                .sheet("失物信息")
-                .doWrite(list);
+    public void exportLost(@ModelAttribute ItemQuery query, HttpServletResponse response) throws IOException {
+        List<LostItem> list = itemService.listLostForExport(query);
+        ExcelExportUtil.write(response, "失物信息列表", "失物信息", LostItem.class, list);
     }
-    // ========================================================
+
+    // 导出招领：与失物导出同一套逻辑
+    @GetMapping("/found/export")
+    public void exportFound(@ModelAttribute ItemQuery query, HttpServletResponse response) throws IOException {
+        List<FoundItem> list = itemService.listFoundForExport(query);
+        ExcelExportUtil.write(response, "招领信息列表", "招领信息", FoundItem.class, list);
+    }
 }

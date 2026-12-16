@@ -46,7 +46,7 @@ public class ItemQuery {
         }
     }
 
-    // 拼分页链接用的参数，翻页时条件不能丢
+    //拼分页链接用的参数，翻页时条件不能丢
     public String toQueryString() {
         StringBuilder sb = new StringBuilder();
         append(sb, "keyword", keyword);
@@ -62,7 +62,7 @@ public class ItemQuery {
             if (sb.length() > 0) {
                 sb.append('&');
             }
-            // 中文关键字、空格、& 等特殊字符必须编码，否则翻页链接会把条件截断
+            //中文关键字、空格、& 等特殊字符必须编码，否则翻页链接会把条件截断
             sb.append(key).append('=').append(urlEncode(value.toString()));
         }
     }
@@ -71,7 +71,7 @@ public class ItemQuery {
         try {
             return URLEncoder.encode(value, "UTF-8");
         } catch (UnsupportedEncodingException e) {
-            return value; // UTF-8 一定存在，理论上不会走到这里
+            return value; //UTF-8一定存在，理论上不会进入
         }
     }
 }

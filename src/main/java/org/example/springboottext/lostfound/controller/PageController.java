@@ -3,6 +3,7 @@ package org.example.springboottext.lostfound.controller;
 import com.alibaba.excel.EasyExcel;
 import org.example.springboottext.lostfound.common.BizException;
 import org.example.springboottext.lostfound.common.DateTimeUtil;
+import org.example.springboottext.lostfound.common.ExcelExportUtil;
 import org.example.springboottext.lostfound.common.PageResult;
 import org.example.springboottext.lostfound.common.SessionUserHolder;
 import org.example.springboottext.lostfound.common.ViewUtil;
@@ -50,7 +51,7 @@ public class PageController {
         this.claimService = claimService;
     }
 
-    // ================== 通用的文件上传辅助方法 ==================
+    //通用的文件上传辅助方法
     private String saveImage(MultipartFile file) {
         if (file != null && !file.isEmpty()) {
             try {
@@ -65,7 +66,7 @@ public class PageController {
                 if (!dir.exists()) {
                     boolean created = dir.mkdirs();
                     if (!created) {
-                        System.out.println("====== 文件夹创建失败，请检查项目目录是否有写入权限！目标路径：" + uploadDir + " ======");
+                        System.out.println("文件夹创建失败，请检查项目目录是否有写入权限！目标路径：" + uploadDir);
                         return null;
                     }
                 }
@@ -73,18 +74,17 @@ public class PageController {
                 File dest = new File(uploadDir + newFileName);
                 file.transferTo(dest);
 
-                System.out.println("====== 图片保存成功！保存路径: " + dest.getAbsolutePath() + " ======");
+                System.out.println("图片保存成功！保存路径: " + dest.getAbsolutePath() );
                 return "/uploads/" + newFileName;
             } catch (Exception e) {
-                System.out.println("====== 图片保存失败！报错信息如下 ======");
+                System.out.println("图片保存失败！报错信息如下");
                 e.printStackTrace();
             }
         } else {
-            System.out.println("====== 本次提交没有包含新图片 ======");
+            System.out.println("本次提交没有包含新图片");
         }
         return null;
     }
-    // =================================================================
 
     @GetMapping({"/", "/index"})
     public String home(Model model) {
@@ -166,7 +166,7 @@ public class PageController {
         return "redirect:/lost";
     }
 
-    // ================== 失物相关页面 ==================
+    //失物相关页面
     @GetMapping("/lost")
     public String lostList(@ModelAttribute ItemQuery query, Model model) {
         model.addAttribute("page", itemService.listLost(query));
@@ -422,7 +422,7 @@ public class PageController {
         return "redirect:/found";
     }
 
-    // ================== 认领相关页面 ==================
+    //认领相关页面
     @GetMapping("/claims")
     public String claimList(@ModelAttribute ClaimQuery query, Model model) {
         model.addAttribute("page", claimService.list(query));
@@ -495,26 +495,16 @@ public class PageController {
         return "profile";
     }
 
-    // ================== 兼容前端 /lost/export 的导出接口 ==================
+    //页面上的导出按钮走这两个地址，逻辑与 /api 下的导出接口一致，只是路径不同
     @GetMapping("/lost/export")
-    public void exportLostCompat(HttpServletResponse response) throws IOException {
-        // 1. 设置响应头
-        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-        response.setCharacterEncoding("utf-8");
-        String fileName = URLEncoder.encode("失物信息列表", "UTF-8").replaceAll("\\+", "%20");
-        response.setHeader("Content-disposition", "attachment;filename*=utf-8''" + fileName + ".xlsx");
-
-        // 2. 获取数据 (这里用你们现成的方法)
-        ItemQuery query = new ItemQuery();
-        query.setPageSize(10000);
-        // 注意这里调用的 service 名字，你要和 ApiController 里写的一样
-        PageResult<LostItem> page = itemService.listLost(query);
-        List<LostItem> list = page.getList();
-
-        // 3. 写出 Excel
-        EasyExcel.write(response.getOutputStream(), LostItem.class)
-                .sheet("失物信息")
-                .doWrite(list);
+    public void exportLostCompat(@ModelAttribute ItemQuery query, HttpServletResponse response) throws IOException {
+        List<LostItem> list = itemService.listLostForExport(query);
+        ExcelExportUtil.write(response, "失物信息列表", "失物信息", LostItem.class, list);
     }
-    // ======================================================================
+
+    @GetMapping("/found/export")
+    public void exportFoundCompat(@ModelAttribute ItemQuery query, HttpServletResponse response) throws IOException {
+        List<FoundItem> list = itemService.listFoundForExport(query);
+        ExcelExportUtil.write(response, "招领信息列表", "招领信息", FoundItem.class, list);
+    }
 }

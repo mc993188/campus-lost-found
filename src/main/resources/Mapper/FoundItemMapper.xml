@@ -24,8 +24,8 @@
         FROM found_item f LEFT JOIN sys_user u ON u.id = f.publisher_id
     </sql>
 
-    <select id="selectByQuery" resultMap="BaseResultMap">
-        <include refid="Select_Join"/>
+    <!-- 列表查询和导出共用同一套筛选条件，保证"看到什么就导出什么" -->
+    <sql id="Query_Conditions">
         <where>
             f.deleted = 0
             <if test="keyword != null and keyword != ''">
@@ -44,7 +44,23 @@
                 AND f.found_time &lt; DATE_ADD(#{endDate}, INTERVAL 1 DAY)
             </if>
         </where>
+    </sql>
+
+    <select id="selectByQuery" resultMap="BaseResultMap">
+        <include refid="Select_Join"/>
+        <include refid="Query_Conditions"/>
         ORDER BY f.create_time DESC, f.id DESC
+    </select>
+
+    <!-- 导出：条件与列表一致，但不加 LIMIT，PageHelper 也不会介入 -->
+    <select id="selectAllForExport" resultMap="BaseResultMap">
+        <include refid="Select_Join"/>
+        <include refid="Query_Conditions"/>
+        ORDER BY f.create_time DESC, f.id DESC
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM found_item WHERE deleted = 0
     </select>
 
     <select id="selectById" resultMap="BaseResultMap">

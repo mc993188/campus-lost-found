@@ -8,7 +8,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-// 失物信息，对应 lost_item 表
+//失物信息，对应 lost_item 表
 @Data
 public class LostItem {
 
@@ -36,7 +36,7 @@ public class LostItem {
     private String contact;
 
     @ExcelProperty("状态")
-    private Integer status; // 0 待认领，1 已认领，2 已关闭
+    private Integer status; //0待认领，1已认领，2已关闭
 
     @ExcelProperty("发布人ID")
     private Long publisherId;

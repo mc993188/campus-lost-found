@@ -55,6 +55,10 @@
         WHERE c.id = #{id}
     </select>
 
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM claim_record
+    </select>
+
     <select id="countPending" resultType="int">
         SELECT COUNT(*) FROM claim_record
         WHERE item_type = #{itemType} AND item_id = #{itemId}
